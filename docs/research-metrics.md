@@ -1,6 +1,7 @@
 # Research metrics
 
-The publication cards keep the existing inline red Google Scholar/GitHub icons and links.
+The publication cards keep the existing inline red Google Scholar/GitHub icons and counts.
+Metrics are plain text with no navigation links; Paper, Project and Code remain links.
 No numeric counts are imported into the website bundle or server-rendered markup.
 `content/publication-metrics.json` maps exact Scholar article IDs and verified repositories.
 Counts are per article; duplicate Scholar entries and original/++ papers are not summed.
@@ -16,7 +17,7 @@ refreshes every five minutes and also checks when the tab becomes visible again.
 No token is shipped to the browser. If GitHub is unavailable or rate-limits the visitor,
 the card uses the authenticated hourly feed's exact repository count only when it was
 verified within two hours. Source timestamps are used internally, not displayed on the page.
-If that feed is also unavailable or too old, only the clickable “GitHub stars” link remains.
+If that feed is also unavailable or too old, the “GitHub stars” label remains without a number.
 
 ## Google Scholar citations
 
@@ -38,7 +39,7 @@ require third-party services or secrets beyond the job-scoped GitHub Actions tok
 
 The frontend reads the raw JSON feed on load and every five minutes while visible.
 There is no bundled numeric fallback. Source timestamps must be valid and less than
-24 hours old; older counts are omitted and the Scholar source link remains usable.
+24 hours old; older counts are omitted.
 The page and its tooltips do not display update times or synchronization labels.
 
 To inspect a local refresh without publishing:

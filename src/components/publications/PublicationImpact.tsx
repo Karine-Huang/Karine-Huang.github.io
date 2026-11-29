@@ -45,12 +45,12 @@ export default function PublicationImpact({ publication }: { publication: Public
 
     return (
             <span className="publication-metrics">
-                {scholarUrl && <a href={scholarUrl} target="_blank" rel="noopener noreferrer" title="Google Scholar">
+                {scholarUrl && <span title="Google Scholar">
                     <ScholarIcon />{citation && <strong>{citation.citations.toLocaleString()}</strong>} {isZh ? (citation ? '次引用' : '引用') : 'citations'}
-                </a>}
-                {githubRepo && <a href={`https://github.com/${githubRepo}/stargazers`} target="_blank" rel="noopener noreferrer" title="GitHub">
+                </span>}
+                {githubRepo && <span title="GitHub">
                     <GitHubIcon />{stars !== undefined && <strong>{stars.toLocaleString()}</strong>} GitHub stars
-                </a>}
+                </span>}
             </span>
     );
 }
