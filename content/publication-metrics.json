@@ -3,7 +3,6 @@
   "feedUrl": "https://raw.githubusercontent.com/Karine-Huang/Karine-Huang.github.io/codex/metrics/publication-metrics.json",
   "publications": {
     "huang2026multics": {
-      "scholarKey": "KlAtU1dfN6UC",
       "githubRepo": "TencentARC/Multics"
     },
     "huang2026cinescene": {

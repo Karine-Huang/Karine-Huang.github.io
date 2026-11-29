@@ -4,7 +4,7 @@ The publication cards keep the existing inline red Google Scholar/GitHub icons a
 No numeric counts are imported into the website bundle or server-rendered markup.
 `content/publication-metrics.json` maps exact Scholar article IDs and verified repositories.
 Counts are per article; duplicate Scholar entries and original/++ papers are not summed.
-The ++ card has no duplicate GitHub link. Multics has its own Scholar and repository sources.
+The ++ card has no duplicate GitHub link. Multics displays repository stars only, without citations.
 
 ## GitHub stars
 

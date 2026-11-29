@@ -106,13 +106,17 @@ def refresh(scholar_html=None, destination=None, previous_url=None):
 
     for publication_id, item in config['publications'].items():
         entry = result['publications'].setdefault(publication_id, {})
-        key = item['scholarKey']
-        entry['scholarUrl'] = 'https://scholar.google.com/citations?' + urllib.parse.urlencode({
-            'view_op': 'view_citation', 'user': config['scholarUser'],
-            'citation_for_view': f"{config['scholarUser']}:{key}", 'hl': 'en'})
-        if key in counts:
+        key = item.get('scholarKey')
+        if key:
+            entry['scholarUrl'] = 'https://scholar.google.com/citations?' + urllib.parse.urlencode({
+                'view_op': 'view_citation', 'user': config['scholarUser'],
+                'citation_for_view': f"{config['scholarUser']}:{key}", 'hl': 'en'})
+        else:
+            for field in ('scholarUrl', 'citations', 'citationsUpdatedAt'):
+                entry.pop(field, None)
+        if key and key in counts:
             entry.update(citations=counts[key], citationsUpdatedAt=now)
-        elif counts:
+        elif key and counts:
             warnings.append(f'Missing Scholar article {publication_id}; previous value retained.')
         repo = item.get('githubRepo')
         if not repo:

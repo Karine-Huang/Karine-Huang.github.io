@@ -63,11 +63,12 @@ test('only fresh verified citation counts, including zero, are returned', async 
     assert.equal(metrics.isFreshCitation(fresh, now + 25 * 60 * 60 * 1000), false);
 });
 
-test('article links remain exact; ++ has no GitHub metric; Multics has both sources', () => {
+test('++ has no GitHub metric and Multics has no citation metric', () => {
     const metrics = client(async () => response({}));
     const multics = metrics.getMetricSources('huang2026multics');
     assert.equal(multics.githubRepo, 'TencentARC/Multics');
-    assert.equal(new URL(multics.scholarUrl).searchParams.get('citation_for_view'), 'dB86D_cAAAAJ:KlAtU1dfN6UC');
+    assert.equal(multics.scholarUrl, undefined);
+    assert.equal(new URL(metrics.getMetricSources('huang2023t2icompbench').scholarUrl).searchParams.get('citation_for_view'), 'dB86D_cAAAAJ:W7OEmFMy1HYC');
     assert.equal(metrics.getMetricSources('huang2025t2icompbenchpp').githubRepo, undefined);
 });
 

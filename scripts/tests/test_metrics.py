@@ -44,13 +44,16 @@ class MetricsTests(unittest.TestCase):
     def test_missing_article_keeps_previous_verification(self):
         with tempfile.TemporaryDirectory() as directory:
             destination = Path(directory) / 'metrics.json'
-            destination.write_text(json.dumps({'publications': {'huang2023t2icompbench': {
-                'citations': 756, 'citationsUpdatedAt': '2026-10-13T00:00:00Z'}}}))
+            destination.write_text(json.dumps({'publications': {
+                'huang2023t2icompbench': {'citations': 756, 'citationsUpdatedAt': '2026-10-13T00:00:00Z'},
+                'huang2026multics': {'citations': 2, 'citationsUpdatedAt': '2026-10-13T00:00:00Z'}}}))
             with patch.object(metrics, 'request', return_value='{"stargazers_count": 100}'):
                 result = metrics.refresh(scholar_html='<tr class="gsc_a_tr">'
-                    '<td><a href="?citation_for_view=user:KlAtU1dfN6UC">Multics</a></td>'
+                    '<td><a href="?citation_for_view=user:hqOjcs7Dif8C">CineScene</a></td>'
                     '<td class="gsc_a_c">2</td></tr>', destination=destination)
-            self.assertEqual(result['publications']['huang2026multics']['citations'], 2)
+            self.assertEqual(result['publications']['huang2026cinescene']['citations'], 2)
+            self.assertNotIn('citations', result['publications']['huang2026multics'])
+            self.assertNotIn('scholarUrl', result['publications']['huang2026multics'])
             self.assertEqual(result['publications']['huang2023t2icompbench']['citationsUpdatedAt'],
                              '2026-10-13T00:00:00Z')
 
