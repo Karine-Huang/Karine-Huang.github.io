@@ -37,15 +37,19 @@ npm start
 | 论文演示素材 | `public/papers/` |
 | 当前头像 | `public/bio-illustration-v6.png` |
 | 指标来源配置 | `content/publication-metrics.json` |
-| 指标快照 | `src/data/publicationMetrics.json` |
+| 独立实时数据源 | `codex/metrics` 分支的 `publication-metrics.json` |
 
-更新引用数和 stars：
+主页打开时直接查询 GitHub API 获取 stars，停留期间每 5 分钟重新查询。
+Google Scholar 引用数由独立工作流每小时尝试同步，网页读取最新数据，无需重新部署网站。
+页面不再使用源码内的固定计数；接口暂时不可用或引用数据超过 24 小时未成功更新时，仅显示可点击的来源链接。
+
+本地检查数据同步：
 
 ```sh
 python3 scripts/update_publication_metrics.py
 ```
 
-来源暂时不可访问时保留上次成功的数据。详细说明见 [research-metrics.md](docs/research-metrics.md)。
+生成 `.metrics/publication-metrics.json`（不提交到源码仓库）。详细说明见 [research-metrics.md](docs/research-metrics.md)。
 
 ## Git 与部署
 
@@ -68,7 +72,8 @@ git push -u origin main
 
 当前网站使用域名根路径；如部署到 `username.github.io/repository/` 子路径，需要先调整资源路径和 Next.js 的 `basePath`。
 
-GitHub Pages 工作流在推送到 `main` 时自动触发，同时保留手动触发和每天北京时间 08:20 的定时更新。Pages 的发布来源应为 GitHub Actions。定时工作流在默认分支上运行。
+GitHub Pages 工作流在推送到 `main` 时自动触发，同时保留手动触发。Pages 的发布来源应为 GitHub Actions。
+独立的 `metrics.yml` 每小时第 17 分钟尝试更新引用数，并发布到只有公开指标 JSON 的 `codex/metrics` 分支，不重建网站、不修改 `main`。GitHub 的定时任务可能延迟；长期无活动的公开仓库可能被暂停定时运行。
 
 ## 来源
 

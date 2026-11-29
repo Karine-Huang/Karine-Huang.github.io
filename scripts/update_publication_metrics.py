@@ -3,6 +3,7 @@
 Uses exact Scholar article IDs, not title matching or sums of duplicate entries.
 No authentication or CAPTCHA bypass is attempted for Google Scholar.
 """
+import argparse
 import json
 import os
 import sys
@@ -61,12 +62,20 @@ def request(url, github=False):
         return response.read().decode(response.headers.get_content_charset() or 'utf-8', errors='replace')
 
 
-def refresh(scholar_html=None):
+def refresh(scholar_html=None, destination=None, previous_url=None):
     config = json.loads((ROOT / 'content/publication-metrics.json').read_text())
-    destination = ROOT / 'src/data/publicationMetrics.json'
+    destination = Path(destination) if destination else ROOT / '.metrics/publication-metrics.json'
     result = json.loads(destination.read_text()) if destination.exists() else {'publications': {}}
-    now = datetime.now(timezone.utc).isoformat(timespec='seconds')
     warnings = []
+    if previous_url:
+        try:
+            previous = json.loads(request(previous_url))
+            if not isinstance(previous.get('publications'), dict):
+                raise ValueError('Invalid previous metrics feed')
+            result = previous
+        except Exception as error:
+            warnings.append(f'Previous metrics feed: {error}')
+    now = datetime.now(timezone.utc).isoformat(timespec='seconds')
     counts = {}
     try:
         source = scholar_html if scholar_html is not None else request(
@@ -114,12 +123,21 @@ def refresh(scholar_html=None):
             if repo in stars:
                 entry.update(stars=stars[repo], starsUpdatedAt=now)
 
+    # Keep source timestamps unchanged on failure; never present a failed fetch as a fresh count.
+    result['publications'] = {key: value for key, value in result['publications'].items()
+                              if key in config['publications']}
+    result.update(updatedAt=now, warnings=warnings)
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(result, indent=2, ensure_ascii=False) + '\n')
     for warning in warnings:
         print(f'Warning: {warning}', file=sys.stderr)
     print(f"Updated {len(counts)} Scholar entries and {len(stars)} GitHub repositories.")
+    return result
 
 
 if __name__ == '__main__':
-    refresh()
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('--output', type=Path)
+    cli.add_argument('--previous-url', help='Seed from the last published feed, preserving verified values on failure')
+    args = cli.parse_args()
+    refresh(destination=args.output, previous_url=args.previous_url)

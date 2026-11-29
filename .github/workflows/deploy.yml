@@ -5,9 +5,6 @@ on:
     branches:
       - main
   workflow_dispatch:
-  schedule:
-    # Refresh the published citation snapshot daily at 08:20 China time.
-    - cron: '20 0 * * *'
 
 permissions:
   contents: read
@@ -38,15 +35,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Setup Python for public research metrics
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Refresh Scholar citations and GitHub stars
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: python scripts/update_publication_metrics.py
+      - name: Check live metrics refresh and failure handling
+        run: |
+          node --test scripts/tests/publication-metrics.test.cjs
+          python3 -m unittest discover -s scripts/tests -p test_metrics.py
 
       - name: Build site
         run: npm run build

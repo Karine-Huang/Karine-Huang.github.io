@@ -1,25 +1,55 @@
 # Research metrics
 
-The homepage and publication list share `src/data/publicationMetrics.json`.
-Citation links open the exact Google Scholar article. Counts are per article;
-duplicate Scholar entries and the original/++ papers are not added together.
-The T2I-CompBench card shows its repository stars; the ++ card only shows its own citations.
-Papers without a verified public code repository do not show a made-up GitHub link.
+The publication cards keep the existing inline red Google Scholar/GitHub icons and links.
+No numeric counts are imported into the website bundle or server-rendered markup.
+`content/publication-metrics.json` maps exact Scholar article IDs and verified repositories.
+Counts are per article; duplicate Scholar entries and original/++ papers are not summed.
+The ++ card has no duplicate GitHub link. Multics has its own Scholar and repository sources.
 
-Run `python3 scripts/update_publication_metrics.py` to update the snapshot.
-It uses the article IDs and repositories in `content/publication-metrics.json`.
-GitHub stars also refresh in the browser via Shields.io (which caches GitHub data).
+## GitHub stars
 
-The existing GitHub Pages deployment workflow now refreshes the snapshot before
-each build and has a daily schedule. After this repository is pushed and GitHub
-Pages/Actions is configured, the published website will receive daily citation
-updates. GitHub scheduled workflows run on the default branch; GitHub can pause
-schedules on inactive public repositories. No deployment has been performed locally.
+On opening the homepage, the browser queries `https://api.github.com/repos/{owner}/{repo}`
+and displays `stargazers_count`. The GitHub REST API supports browser CORS requests.
+Successful requests are shared between cards for five minutes, then expire. Failures
+are evicted from the request cache so later attempts can recover. A visible page
+refreshes every five minutes and also checks when the tab becomes visible again.
+No token is shipped to the browser. If GitHub is unavailable or rate-limits the visitor,
+the card keeps a clickable “GitHub stars” link without an old or invented number.
 
-Google Scholar may rate-limit or block automated requests. The script does not
-bypass access controls: it preserves the previous verified count and its date,
-and logs a warning. The Scholar verification date is available in the citation link tooltip,
-so readers can check when a snapshot was verified.
+## Google Scholar citations
+
+Scholar is synchronized separately because the static GitHub Pages frontend cannot
+directly read Scholar HTML across origins. `.github/workflows/metrics.yml` attempts
+an update hourly at minute 17, on metrics-related pushes, and on manual dispatch.
+GitHub schedules can be delayed or paused on inactive public repositories, so this is
+automatic hourly synchronization, not a guarantee of instantaneous Scholar updates.
+
+`scripts/update_publication_metrics.py` reads the public Scholar profile once per run.
+It preserves the last verified value and source timestamp if a source is unavailable;
+it does not bypass authentication, CAPTCHAs, or other access controls. Refresh warnings
+are included in the feed and Actions logs. Exact Scholar article IDs control matching.
+
+`scripts/publish_publication_metrics.py` publishes just `publication-metrics.json` to
+the independent orphan branch `codex/metrics`. Only the refresh job has repository
+write permission. This does not rebuild Pages, commit generated data to `main`, or
+require third-party services or secrets beyond the job-scoped GitHub Actions token.
+
+The frontend reads the raw JSON feed on load and every five minutes while visible.
+There is no bundled numeric fallback. Source timestamps must be valid and less than
+24 hours old; older counts are omitted and the Scholar source link remains usable.
+A tooltip shows the source's last successful verification time.
+
+To inspect a local refresh without publishing:
+
+```sh
+python3 scripts/update_publication_metrics.py
+```
+
+Output: `.metrics/publication-metrics.json` (ignored by Git).
+To preserve a published previous value during a local check, pass `--previous-url`
+with the `feedUrl` in the configuration. `--output` overrides the local path.
+
+## Existing editorial claims
 
 The CineScene “top 2.8%” wording is supplied by the homepage owner. The project
 page confirms Highlight status; the percentage has not been independently verified.

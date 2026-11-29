@@ -1,0 +1,47 @@
+name: Refresh live research metrics
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - content/publication-metrics.json
+      - scripts/update_publication_metrics.py
+      - scripts/publish_publication_metrics.py
+      - .github/workflows/metrics.yml
+  workflow_dispatch:
+  schedule:
+    # Away from the start of the hour, when scheduled Actions are busiest.
+    - cron: '17 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: research-metrics
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Refresh Google Scholar citations and GitHub stars
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: >-
+          python scripts/update_publication_metrics.py
+          --output "$RUNNER_TEMP/publication-metrics.json"
+          --previous-url https://raw.githubusercontent.com/${{ github.repository }}/refs/heads/codex/metrics/publication-metrics.json
+      - name: Publish independent metrics feed
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python scripts/publish_publication_metrics.py "$RUNNER_TEMP/publication-metrics.json"
