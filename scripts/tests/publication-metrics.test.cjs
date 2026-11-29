@@ -70,3 +70,14 @@ test('article links remain exact; ++ has no GitHub metric; Multics has both sour
     assert.equal(new URL(multics.scholarUrl).searchParams.get('citation_for_view'), 'dB86D_cAAAAJ:KlAtU1dfN6UC');
     assert.equal(metrics.getMetricSources('huang2025t2icompbenchpp').githubRepo, undefined);
 });
+
+test('GitHub fallback requires the exact repository and a verification within two hours', async () => {
+    const now = Date.now();
+    const metrics = client(async () => response({ publications: {
+        recent: { githubRepo: 'owner/recent', stars: 348, starsUpdatedAt: new Date(now).toISOString() },
+        stale: { githubRepo: 'owner/stale', stars: 347, starsUpdatedAt: new Date(now - 3 * 3600000).toISOString() },
+    } }), { now });
+    assert.equal((await metrics.fetchSyncedStars('owner/recent')).stars, 348);
+    await assert.rejects(metrics.fetchSyncedStars('owner/stale'));
+    await assert.rejects(metrics.fetchSyncedStars('owner/other'));
+});

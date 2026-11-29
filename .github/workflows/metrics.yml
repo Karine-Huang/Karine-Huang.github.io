@@ -39,7 +39,7 @@ jobs:
         run: >-
           python scripts/update_publication_metrics.py
           --output "$RUNNER_TEMP/publication-metrics.json"
-          --previous-url https://raw.githubusercontent.com/${{ github.repository }}/refs/heads/codex/metrics/publication-metrics.json
+          --previous-url https://raw.githubusercontent.com/${{ github.repository }}/codex/metrics/publication-metrics.json
       - name: Publish independent metrics feed
         env:
           GITHUB_TOKEN: ${{ github.token }}

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Publication } from '@/types/publication';
 import { useLocaleStore } from '@/lib/stores/localeStore';
-import { CitationMetric, fetchCitations, fetchStars, getMetricSources, isFreshCitation, METRICS_REFRESH_MS } from '@/lib/publicationMetrics';
+import { CitationMetric, fetchCitations, fetchStars, fetchSyncedStars, getMetricSources, isFreshCitation, METRICS_REFRESH_MS } from '@/lib/publicationMetrics';
 
 // Brand marks from Simple Icons (CC0): Google Scholar and GitHub.
 const ScholarIcon = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.242 13.769L0 9.5 12 0l12 9.5-5.242 4.269C17.548 11.249 14.978 9.5 12 9.5c-2.977 0-5.548 1.748-6.758 4.269zM12 10a7 7 0 1 0 0 14 7 7 0 0 0 0-14z" /></svg>;
@@ -15,20 +15,29 @@ export default function PublicationImpact({ publication }: { publication: Public
     const [citation, setCitation] = useState<CitationMetric>();
     const [stars, setStars] = useState<number>();
     const [starsDate, setStarsDate] = useState<string>();
+    const [syncedStars, setSyncedStars] = useState(false);
 
     useEffect(() => {
         let active = true;
         setCitation(undefined);
         setStars(undefined);
         setStarsDate(undefined);
+        setSyncedStars(false);
         const refresh = () => {
             if (document.visibilityState === 'hidden') return;
             if (scholarUrl) void fetchCitations().then(metrics => {
                 if (active) setCitation(isFreshCitation(metrics[publication.id]) ? metrics[publication.id] : undefined);
             }).catch(() => { if (active) setCitation(undefined); });
             if (githubRepo) void fetchStars(githubRepo).then(count => {
-                if (active) { setStars(count); setStarsDate(new Date().toISOString()); }
-            }).catch(() => { if (active) { setStars(undefined); setStarsDate(undefined); } });
+                if (active) { setStars(count); setStarsDate(new Date().toISOString()); setSyncedStars(false); }
+            }).catch(async () => {
+                const fallback = await fetchSyncedStars(githubRepo).catch(() => undefined);
+                if (active) {
+                    setStars(fallback?.stars);
+                    setStarsDate(fallback?.starsUpdatedAt);
+                    setSyncedStars(!!fallback);
+                }
+            });
         };
         refresh();
         const interval = window.setInterval(refresh, METRICS_REFRESH_MS);
@@ -50,7 +59,7 @@ export default function PublicationImpact({ publication }: { publication: Public
                 {scholarUrl && <a href={scholarUrl} target="_blank" rel="noopener noreferrer" title={citation ? `Google Scholar · ${updatedLabel(citation.citationsUpdatedAt)}` : (isZh ? '查看 Google Scholar 最新引用数' : 'View latest citations on Google Scholar')}>
                     <ScholarIcon />{citation && <strong>{citation.citations.toLocaleString()}</strong>} {isZh ? (citation ? '次引用' : '引用') : 'citations'}
                 </a>}
-                {githubRepo && <a href={`https://github.com/${githubRepo}/stargazers`} target="_blank" rel="noopener noreferrer" title={starsDate ? `GitHub · ${updatedLabel(starsDate)}` : (isZh ? '查看 GitHub 最新 stars' : 'View latest stars on GitHub')}>
+                {githubRepo && <a href={`https://github.com/${githubRepo}/stargazers`} target="_blank" rel="noopener noreferrer" title={starsDate ? `GitHub${syncedStars ? (isZh ? '（自动同步）' : ' (synchronized)') : ''} · ${updatedLabel(starsDate)}` : (isZh ? '查看 GitHub 最新 stars' : 'View latest stars on GitHub')}>
                     <GitHubIcon />{stars !== undefined && <strong>{stars.toLocaleString()}</strong>} GitHub stars
                 </a>}
             </span>

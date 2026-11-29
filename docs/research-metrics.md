@@ -14,7 +14,9 @@ Successful requests are shared between cards for five minutes, then expire. Fail
 are evicted from the request cache so later attempts can recover. A visible page
 refreshes every five minutes and also checks when the tab becomes visible again.
 No token is shipped to the browser. If GitHub is unavailable or rate-limits the visitor,
-the card keeps a clickable “GitHub stars” link without an old or invented number.
+the card uses the authenticated hourly feed's exact repository count only when it was
+verified within two hours. Its tooltip says “synchronized” and shows the verification time.
+If that feed is also unavailable or too old, only the clickable “GitHub stars” link remains.
 
 ## Google Scholar citations
 

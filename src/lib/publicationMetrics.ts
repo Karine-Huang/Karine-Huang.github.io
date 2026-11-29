@@ -8,6 +8,11 @@ export interface CitationMetric {
     citationsUpdatedAt: string;
 }
 
+export interface SyncedStars {
+    stars: number;
+    starsUpdatedAt: string;
+}
+
 interface CachedRequest {
     expiresAt: number;
     promise: Promise<unknown>;
@@ -44,12 +49,31 @@ export function isFreshCitation(value: unknown, now = Date.now()): value is Cita
         && now - timestamp <= CITATIONS_MAX_AGE_MS;
 }
 
-export function fetchCitations(): Promise<Record<string, CitationMetric>> {
-    return cachedRequest('scholar', async () => {
+function fetchFeed(): Promise<Record<string, unknown>> {
+    return cachedRequest('feed', async () => {
         const data = await fetchJSON(config.feedUrl) as { publications?: Record<string, unknown> } | null;
         if (!data?.publications || typeof data.publications !== 'object') throw new Error('Invalid citation feed');
-        return Object.fromEntries(Object.entries(data.publications).filter(([, value]) => isFreshCitation(value))) as Record<string, CitationMetric>;
+        return data.publications;
     });
+}
+
+export async function fetchCitations(): Promise<Record<string, CitationMetric>> {
+    const publications = await fetchFeed();
+    return Object.fromEntries(Object.entries(publications).filter(([, value]) => isFreshCitation(value))) as Record<string, CitationMetric>;
+}
+
+// API rate limits are per visitor IP. Use only a recent authenticated hourly result as fallback.
+export async function fetchSyncedStars(repo: string): Promise<SyncedStars> {
+    const publications = await fetchFeed();
+    for (const value of Object.values(publications)) {
+        if (!value || typeof value !== 'object') continue;
+        const metric = value as Partial<SyncedStars> & { githubRepo?: string };
+        const timestamp = typeof metric.starsUpdatedAt === 'string' ? Date.parse(metric.starsUpdatedAt) : NaN;
+        if (metric.githubRepo === repo && Number.isSafeInteger(metric.stars) && metric.stars! >= 0
+            && Number.isFinite(timestamp) && timestamp <= Date.now() + 5 * 60 * 1000
+            && Date.now() - timestamp <= 2 * 60 * 60 * 1000) return metric as SyncedStars;
+    }
+    throw new Error('No recent synchronized GitHub count');
 }
 
 export function fetchStars(repo: string): Promise<number> {
