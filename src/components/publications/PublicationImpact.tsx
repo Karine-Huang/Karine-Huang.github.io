@@ -14,29 +14,21 @@ export default function PublicationImpact({ publication }: { publication: Public
     const { scholarUrl, githubRepo } = getMetricSources(publication.id, publication.code);
     const [citation, setCitation] = useState<CitationMetric>();
     const [stars, setStars] = useState<number>();
-    const [starsDate, setStarsDate] = useState<string>();
-    const [syncedStars, setSyncedStars] = useState(false);
 
     useEffect(() => {
         let active = true;
         setCitation(undefined);
         setStars(undefined);
-        setStarsDate(undefined);
-        setSyncedStars(false);
         const refresh = () => {
             if (document.visibilityState === 'hidden') return;
             if (scholarUrl) void fetchCitations().then(metrics => {
                 if (active) setCitation(isFreshCitation(metrics[publication.id]) ? metrics[publication.id] : undefined);
             }).catch(() => { if (active) setCitation(undefined); });
             if (githubRepo) void fetchStars(githubRepo).then(count => {
-                if (active) { setStars(count); setStarsDate(new Date().toISOString()); setSyncedStars(false); }
+                if (active) setStars(count);
             }).catch(async () => {
                 const fallback = await fetchSyncedStars(githubRepo).catch(() => undefined);
-                if (active) {
-                    setStars(fallback?.stars);
-                    setStarsDate(fallback?.starsUpdatedAt);
-                    setSyncedStars(!!fallback);
-                }
+                if (active) setStars(fallback?.stars);
             });
         };
         refresh();
@@ -49,17 +41,14 @@ export default function PublicationImpact({ publication }: { publication: Public
         };
     }, [publication.id, scholarUrl, githubRepo]);
 
-    const updatedLabel = (date?: string) => date
-        ? `${isZh ? '更新于' : 'Updated'} ${new Date(date).toLocaleString(isZh ? 'zh-CN' : 'en-US')}` : '';
-
     if (!scholarUrl && !githubRepo) return null;
 
     return (
             <span className="publication-metrics">
-                {scholarUrl && <a href={scholarUrl} target="_blank" rel="noopener noreferrer" title={citation ? `Google Scholar · ${updatedLabel(citation.citationsUpdatedAt)}` : (isZh ? '查看 Google Scholar 最新引用数' : 'View latest citations on Google Scholar')}>
+                {scholarUrl && <a href={scholarUrl} target="_blank" rel="noopener noreferrer" title="Google Scholar">
                     <ScholarIcon />{citation && <strong>{citation.citations.toLocaleString()}</strong>} {isZh ? (citation ? '次引用' : '引用') : 'citations'}
                 </a>}
-                {githubRepo && <a href={`https://github.com/${githubRepo}/stargazers`} target="_blank" rel="noopener noreferrer" title={starsDate ? `GitHub${syncedStars ? (isZh ? '（自动同步）' : ' (synchronized)') : ''} · ${updatedLabel(starsDate)}` : (isZh ? '查看 GitHub 最新 stars' : 'View latest stars on GitHub')}>
+                {githubRepo && <a href={`https://github.com/${githubRepo}/stargazers`} target="_blank" rel="noopener noreferrer" title="GitHub">
                     <GitHubIcon />{stars !== undefined && <strong>{stars.toLocaleString()}</strong>} GitHub stars
                 </a>}
             </span>

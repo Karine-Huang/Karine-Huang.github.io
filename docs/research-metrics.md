@@ -15,7 +15,7 @@ are evicted from the request cache so later attempts can recover. A visible page
 refreshes every five minutes and also checks when the tab becomes visible again.
 No token is shipped to the browser. If GitHub is unavailable or rate-limits the visitor,
 the card uses the authenticated hourly feed's exact repository count only when it was
-verified within two hours. Its tooltip says “synchronized” and shows the verification time.
+verified within two hours. Source timestamps are used internally, not displayed on the page.
 If that feed is also unavailable or too old, only the clickable “GitHub stars” link remains.
 
 ## Google Scholar citations
@@ -39,7 +39,7 @@ require third-party services or secrets beyond the job-scoped GitHub Actions tok
 The frontend reads the raw JSON feed on load and every five minutes while visible.
 There is no bundled numeric fallback. Source timestamps must be valid and less than
 24 hours old; older counts are omitted and the Scholar source link remains usable.
-A tooltip shows the source's last successful verification time.
+The page and its tooltips do not display update times or synchronization labels.
 
 To inspect a local refresh without publishing:
 
