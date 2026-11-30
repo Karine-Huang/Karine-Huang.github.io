@@ -49,7 +49,7 @@ test('invalid GitHub values are never displayed as counts', async () => {
     }
 });
 
-test('only fresh verified citation counts, including zero, are returned', async () => {
+test('old verified citation counts remain visible, including zero; invalid data is rejected', async () => {
     const now = Date.now();
     const fresh = { citations: 0, citationsUpdatedAt: new Date(now).toISOString() };
     const metrics = client(async () => response({ publications: {
@@ -59,8 +59,8 @@ test('only fresh verified citation counts, including zero, are returned', async 
         undated: { citations: 100 },
         invalid: { citations: -1, citationsUpdatedAt: fresh.citationsUpdatedAt },
     } }), { now });
-    assert.deepEqual(Object.keys(await metrics.fetchCitations()), ['fresh']);
-    assert.equal(metrics.isFreshCitation(fresh, now + 25 * 60 * 60 * 1000), false);
+    assert.deepEqual(Object.keys(await metrics.fetchCitations()), ['fresh', 'stale']);
+    assert.equal(metrics.isValidCitation(fresh, now + 25 * 60 * 60 * 1000), true);
 });
 
 test('++ has no GitHub metric and Multics has no citation metric', () => {
@@ -72,13 +72,46 @@ test('++ has no GitHub metric and Multics has no citation metric', () => {
     assert.equal(metrics.getMetricSources('huang2025t2icompbenchpp').githubRepo, undefined);
 });
 
-test('GitHub fallback requires the exact repository and a verification within two hours', async () => {
+test('GitHub fallback keeps old verified counts and matches the exact repository', async () => {
     const now = Date.now();
     const metrics = client(async () => response({ publications: {
         recent: { githubRepo: 'owner/recent', stars: 348, starsUpdatedAt: new Date(now).toISOString() },
         stale: { githubRepo: 'owner/stale', stars: 347, starsUpdatedAt: new Date(now - 3 * 3600000).toISOString() },
     } }), { now });
     assert.equal((await metrics.fetchSyncedStars('owner/recent')).stars, 348);
-    await assert.rejects(metrics.fetchSyncedStars('owner/stale'));
+    assert.equal((await metrics.fetchSyncedStars('owner/stale')).stars, 347);
     await assert.rejects(metrics.fetchSyncedStars('owner/other'));
+});
+
+test('failed refreshes retain successful GitHub counts and still retry until recovery', async () => {
+    const clock = { now: Date.now() };
+    let calls = 0;
+    const metrics = client(async () => {
+        calls++;
+        if (calls === 2) throw new Error('network unavailable');
+        return response({ stargazers_count: calls === 1 ? 348 : 349 });
+    }, clock);
+    assert.equal(await metrics.fetchStars('owner/repo'), 348);
+    clock.now += metrics.METRICS_REFRESH_MS + 1;
+    assert.equal(await metrics.fetchStars('owner/repo'), 348);
+    assert.equal(await metrics.fetchStars('owner/repo'), 349);
+    assert.equal(calls, 3);
+});
+
+test('failed citation feed refreshes retain the last successful data and recover later', async () => {
+    const clock = { now: Date.now() };
+    let calls = 0;
+    const metrics = client(async () => {
+        calls++;
+        if (calls === 2) return { ok: false, status: 503 };
+        return response({ publications: { paper: {
+            citations: calls === 1 ? 822 : 823,
+            citationsUpdatedAt: new Date(clock.now - 48 * 3600000).toISOString(),
+        } } });
+    }, clock);
+    assert.equal((await metrics.fetchCitations()).paper.citations, 822);
+    clock.now += metrics.METRICS_REFRESH_MS + 1;
+    assert.equal((await metrics.fetchCitations()).paper.citations, 822);
+    assert.equal((await metrics.fetchCitations()).paper.citations, 823);
+    assert.equal(calls, 3);
 });

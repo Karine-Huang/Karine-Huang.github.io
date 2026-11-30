@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Publication } from '@/types/publication';
 import { useLocaleStore } from '@/lib/stores/localeStore';
-import { CitationMetric, fetchCitations, fetchStars, fetchSyncedStars, getMetricSources, isFreshCitation, METRICS_REFRESH_MS } from '@/lib/publicationMetrics';
+import { CitationMetric, fetchCitations, fetchStars, fetchSyncedStars, getMetricSources, isValidCitation, METRICS_REFRESH_MS } from '@/lib/publicationMetrics';
 
 // Brand marks from Simple Icons (CC0): Google Scholar and GitHub.
 const ScholarIcon = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.242 13.769L0 9.5 12 0l12 9.5-5.242 4.269C17.548 11.249 14.978 9.5 12 9.5c-2.977 0-5.548 1.748-6.758 4.269zM12 10a7 7 0 1 0 0 14 7 7 0 0 0 0-14z" /></svg>;
@@ -22,13 +22,13 @@ export default function PublicationImpact({ publication }: { publication: Public
         const refresh = () => {
             if (document.visibilityState === 'hidden') return;
             if (scholarUrl) void fetchCitations().then(metrics => {
-                if (active) setCitation(isFreshCitation(metrics[publication.id]) ? metrics[publication.id] : undefined);
-            }).catch(() => { if (active) setCitation(undefined); });
+                if (active && isValidCitation(metrics[publication.id])) setCitation(metrics[publication.id]);
+            }).catch(() => {}); // Keep the last displayed count and retry on the next refresh.
             if (githubRepo) void fetchStars(githubRepo).then(count => {
                 if (active) setStars(count);
             }).catch(async () => {
                 const fallback = await fetchSyncedStars(githubRepo).catch(() => undefined);
-                if (active) setStars(fallback?.stars);
+                if (active && fallback) setStars(fallback.stars);
             });
         };
         refresh();

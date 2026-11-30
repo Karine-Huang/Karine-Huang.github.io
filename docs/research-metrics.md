@@ -15,9 +15,10 @@ Successful requests are shared between cards for five minutes, then expire. Fail
 are evicted from the request cache so later attempts can recover. A visible page
 refreshes every five minutes and also checks when the tab becomes visible again.
 No token is shipped to the browser. If GitHub is unavailable or rate-limits the visitor,
-the card uses the authenticated hourly feed's exact repository count only when it was
-verified within two hours. Source timestamps are used internally, not displayed on the page.
-If that feed is also unavailable or too old, the “GitHub stars” label remains without a number.
+the card uses the authenticated hourly feed's last verified exact repository count,
+without an age cutoff. Source timestamps are used internally, not displayed on the page.
+Failed refreshes keep the last successful response and the displayed count; failed
+requests are still evicted so the next refresh retries the source and can recover.
 
 ## Google Scholar citations
 
@@ -38,8 +39,9 @@ write permission. This does not rebuild Pages, commit generated data to `main`, 
 require third-party services or secrets beyond the job-scoped GitHub Actions token.
 
 The frontend reads the raw JSON feed on load and every five minutes while visible.
-There is no bundled numeric fallback. Source timestamps must be valid and less than
-24 hours old; older counts are omitted.
+There is no bundled numeric fallback. Source timestamps and counts must be valid,
+but older verified counts remain visible when synchronization fails. Missing or failed
+responses do not clear a previously displayed count. New successful responses replace it.
 The page and its tooltips do not display update times or synchronization labels.
 
 To inspect a local refresh without publishing:
