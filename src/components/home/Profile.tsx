@@ -104,7 +104,7 @@ export default function Profile({ author, social, features, researchInterests }:
             icon: Github,
         }] : []),
         ...(social.twitter ? [{
-            name: 'X / Twitter — @KaiyiHUANG84276',
+            name: 'X / Twitter — @NinaKarine_y',
             href: social.twitter,
             icon: XIcon,
         }] : []),
