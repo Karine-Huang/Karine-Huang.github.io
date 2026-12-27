@@ -3,7 +3,7 @@
     "huang2026multics": {
       "githubRepo": "TencentARC/Multics",
       "stars": 110,
-      "starsUpdatedAt": "2026-12-27T08:54:50+00:00"
+      "starsUpdatedAt": "2026-12-27T16:16:23+00:00"
     },
     "huang2026cinescene": {
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&user=dB86D_cAAAAJ&citation_for_view=dB86D_cAAAAJ%3AhqOjcs7Dif8C&hl=en",
@@ -19,7 +19,7 @@
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&user=dB86D_cAAAAJ&citation_for_view=dB86D_cAAAAJ%3AY0pCki6q_DkC&hl=en",
       "githubRepo": "Karine-Huang/GenMAC",
       "stars": 37,
-      "starsUpdatedAt": "2026-12-27T08:54:50+00:00",
+      "starsUpdatedAt": "2026-12-27T16:16:23+00:00",
       "citations": 46,
       "citationsUpdatedAt": "2026-12-26T05:59:51+00:00"
     },
@@ -27,7 +27,7 @@
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&user=dB86D_cAAAAJ&citation_for_view=dB86D_cAAAAJ%3AW7OEmFMy1HYC&hl=en",
       "githubRepo": "Karine-Huang/T2I-CompBench",
       "stars": 350,
-      "starsUpdatedAt": "2026-12-27T08:54:50+00:00",
+      "starsUpdatedAt": "2026-12-27T16:16:23+00:00",
       "citations": 879,
       "citationsUpdatedAt": "2026-12-26T05:59:51+00:00"
     },
@@ -40,7 +40,7 @@
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&user=dB86D_cAAAAJ&citation_for_view=dB86D_cAAAAJ%3ATyk-4Ss8FVUC&hl=en",
       "githubRepo": "KaiyueSun98/T2V-CompBench",
       "stars": 128,
-      "starsUpdatedAt": "2026-12-27T08:54:50+00:00",
+      "starsUpdatedAt": "2026-12-27T16:16:23+00:00",
       "citations": 292,
       "citationsUpdatedAt": "2026-12-26T05:59:51+00:00"
     },
@@ -48,7 +48,7 @@
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&user=dB86D_cAAAAJ&citation_for_view=dB86D_cAAAAJ%3A_FxGoFyzp5QC&hl=en",
       "githubRepo": "Yukun-Huang/DreamCube",
       "stars": 184,
-      "starsUpdatedAt": "2026-12-27T08:54:50+00:00",
+      "starsUpdatedAt": "2026-12-27T16:16:23+00:00",
       "citations": 18,
       "citationsUpdatedAt": "2026-12-26T05:59:51+00:00"
     },
@@ -58,7 +58,7 @@
       "citationsUpdatedAt": "2026-12-26T05:59:51+00:00"
     }
   },
-  "updatedAt": "2026-12-27T08:54:50+00:00",
+  "updatedAt": "2026-12-27T16:16:23+00:00",
   "warnings": [
     "Google Scholar: HTTP Error 403: Forbidden"
   ]
